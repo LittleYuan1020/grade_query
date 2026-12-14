@@ -15,14 +15,18 @@ python app.py
 ## 目录
 
 ```
-app.py               路由、JSON 读写、录入校验
-templates/base.html  导航与共用样式
-templates/index.html 录入页（已完成）
-templates/query.html 查询页（待实现）
-templates/stats.html 统计页（待实现）
-data/grades.json     成绩数据
-docs/分工说明.md      分工、任务卡、提交计划
+app.py                         入口：建 app、注册蓝图、启动
+core/storage.py                JSON 读写（load_records / save_records）
+blueprints/entry.py            录入 / 与 /add（已完成）
+blueprints/query.py            查询 /query（待实现，任务卡 A）
+blueprints/stats.py            统计 /stats（待实现，任务卡 B）
+templates/base.html            导航与共用样式
+templates/entry/index.html     录入页（已完成）
+data/grades.json               成绩数据
+docs/分工说明.md                分工、任务卡、提交计划
 ```
+
+按功能分文件夹，一个页面 = 一个蓝图 + 一个模板目录，两个人各改各的文件，避免同一个 `app.py` 被同时改。
 
 ## 功能
 

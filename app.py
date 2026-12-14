@@ -13,7 +13,7 @@
   python app.py      然后浏览器打开 http://127.0.0.1:5000/
 """
 
-from flask import Flask
+from flask import Flask, render_template
 
 from blueprints import entry, query, stats
 
@@ -23,6 +23,12 @@ app.secret_key = "grade-query-demo-secret"  # 只用于 flash 提示，作业项
 app.register_blueprint(entry.bp)
 app.register_blueprint(query.bp)
 app.register_blueprint(stats.bp)
+
+
+@app.errorhandler(404)
+def page_not_found(error):
+    """未知地址统一走自定义 404 页，而不是 Flask 默认的英文页面。"""
+    return render_template("404.html"), 404
 
 
 if __name__ == "__main__":

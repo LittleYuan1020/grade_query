@@ -5,14 +5,14 @@
 <div class="card">
   <h2>成绩查询</h2>
   <form method="get" action="{{ url_for('query.query') }}" style="display:flex; gap:10px; max-width:520px;">
-    <input type="text" name="keyword" value="{{ keyword }}" placeholder="输入学号查询"
+    <input type="text" name="keyword" value="{{ keyword }}" placeholder="输入学号或姓名查询"
            style="flex:1; padding:8px 10px; border:1px solid #cfd8e3; border-radius:4px;">
     <button type="submit"
             style="padding:9px 20px; background:#0f6e7a; color:#fff; border:none; border-radius:5px; font-size:15px; cursor:pointer;">
       查询
     </button>
   </form>
-  <p class="hint">关键词为空时显示全部记录。</p>
+  <p class="hint">支持按学号或姓名查询，关键词为空时显示全部记录。</p>
 </div>
 
 <div class="card">
@@ -30,7 +30,11 @@
     {% endfor %}
   </table>
   {% else %}
+  {% if keyword %}
+  <p class="hint">没有查到这位同学的成绩，换个学号或姓名再试试。</p>
+  {% else %}
   <p class="hint">还没有任何成绩记录，先去录入一条试试。</p>
+  {% endif %}
   {% endif %}
 </div>
 {% endblock %}

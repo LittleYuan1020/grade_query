@@ -37,6 +37,16 @@ class SmokeTest(unittest.TestCase):
         data.update(overrides)
         return self.client.post("/add", data=data, follow_redirects=True).get_data(as_text=True)
 
+    def _seed(self):
+        """写入两条不同学生的记录，供查询页测试使用。"""
+        storage.save_records([
+            {"student_id": "20261309001", "name": "陈默", "course": "高等数学", "score": 92},
+            {"student_id": "20261309002", "name": "李知遥", "course": "高等数学", "score": 78},
+        ])
+
+    def _query(self, **params):
+        return self.client.get("/query", query_string=params).get_data(as_text=True)
+
     def test_index_renders(self):
         resp = self.client.get("/")
         self.assertEqual(resp.status_code, 200)
@@ -44,6 +54,29 @@ class SmokeTest(unittest.TestCase):
 
     def test_query_page_renders(self):
         self.assertEqual(self.client.get("/query").status_code, 200)
+
+    def test_query_filters_by_student_id(self):
+        self._seed()
+        html = self._query(keyword="20261309001")
+        self.assertIn("陈默", html)
+        self.assertNotIn("李知遥", html)
+
+    def test_query_filters_by_name(self):
+        self._seed()
+        html = self._query(keyword="李知遥")
+        self.assertIn("李知遥", html)
+        self.assertNotIn("陈默", html)
+
+    def test_query_empty_keyword_shows_all(self):
+        self._seed()
+        html = self._query()
+        self.assertIn("陈默", html)
+        self.assertIn("李知遥", html)
+
+    def test_query_no_result_hint(self):
+        self._seed()
+        html = self._query(keyword="999")
+        self.assertIn("没有查到这位同学的成绩", html)
 
     def test_stats_placeholder_is_501(self):
         self.assertEqual(self.client.get("/stats").status_code, 501)

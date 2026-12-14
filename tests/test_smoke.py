@@ -42,8 +42,10 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertIn("录入成绩", resp.get_data(as_text=True))
 
-    def test_placeholders_are_501(self):
-        self.assertEqual(self.client.get("/query").status_code, 501)
+    def test_query_page_renders(self):
+        self.assertEqual(self.client.get("/query").status_code, 200)
+
+    def test_stats_placeholder_is_501(self):
         self.assertEqual(self.client.get("/stats").status_code, 501)
 
     def test_add_rejects_short_student_id(self):

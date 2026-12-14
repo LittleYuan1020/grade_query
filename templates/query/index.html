@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}成绩查询 - 成绩查询系统{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>成绩查询</h2>
+  <form method="get" action="{{ url_for('query.query') }}" style="display:flex; gap:10px; max-width:520px;">
+    <input type="text" name="keyword" value="{{ keyword }}" placeholder="输入学号查询"
+           style="flex:1; padding:8px 10px; border:1px solid #cfd8e3; border-radius:4px;">
+    <button type="submit"
+            style="padding:9px 20px; background:#0f6e7a; color:#fff; border:none; border-radius:5px; font-size:15px; cursor:pointer;">
+      查询
+    </button>
+  </form>
+  <p class="hint">关键词为空时显示全部记录。</p>
+</div>
+
+<div class="card">
+  <h2>查询结果（共 {{ total }} 条）</h2>
+  {% if records %}
+  <table>
+    <tr><th>学号</th><th>姓名</th><th>课程</th><th>分数</th></tr>
+    {% for r in records %}
+    <tr>
+      <td>{{ r.student_id }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.course }}</td>
+      <td>{{ r.score }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="hint">还没有任何成绩记录，先去录入一条试试。</p>
+  {% endif %}
+</div>
+{% endblock %}

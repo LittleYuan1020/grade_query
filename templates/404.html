@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}页面不存在 - 成绩查询系统{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align:center; padding:48px 24px;">
+  <h2 style="font-size:44px; color:#b3261e; margin-bottom:8px;">404</h2>
+  <p style="font-size:17px; margin:0 0 10px;">哎呀，这个页面好像走丢了 🎈</p>
+  <p class="hint" style="margin:0 0 22px;">
+    可能是地址敲错了，也可能这个页面还没做出来。<br>
+    回首页看看，录入、查询、统计三个入口都在。
+  </p>
+  <a href="{{ url_for('entry.index') }}"
+     style="display:inline-block; padding:10px 20px; background:#0f6e7a; color:#fff;
+            text-decoration:none; border-radius:5px; font-size:15px;">返回录入页</a>
+</div>
+{% endblock %}

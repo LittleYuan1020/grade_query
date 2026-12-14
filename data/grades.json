@@ -1,0 +1,22 @@
+{
+  "records": [
+    {
+      "student_id": "20261309001",
+      "name": "陈默",
+      "course": "高等数学",
+      "score": 92
+    },
+    {
+      "student_id": "20261309001",
+      "name": "陈默",
+      "course": "大学英语",
+      "score": 85
+    },
+    {
+      "student_id": "20261309002",
+      "name": "李知遥",
+      "course": "高等数学",
+      "score": 78
+    }
+  ]
+}

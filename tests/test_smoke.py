@@ -83,12 +83,18 @@ class SmokeTest(unittest.TestCase):
 
     def test_add_rejects_short_student_id(self):
         self.assertIn("学号应为 11 位数字", self._post(student_id="2026"))
+        self.assertEqual(len(storage.load_records()), 0)
 
     def test_add_rejects_empty_field(self):
-        self.assertIn("都不能为空", self._post(name="  "))
+        # 四个字段共用同一条非空校验，逐个清空确认都拦得住
+        for field in ("name", "student_id", "course"):
+            with self.subTest(field=field):
+                self.assertIn("都不能为空", self._post(**{field: "  "}))
+                self.assertEqual(len(storage.load_records()), 0)
 
     def test_add_rejects_non_numeric_score(self):
         self.assertIn("分数必须是数字", self._post(score="abc"))
+        self.assertEqual(len(storage.load_records()), 0)
 
     def test_index_empty_state(self):
         """一条记录都没有时，页面给提示而不是空表格。"""
@@ -96,7 +102,22 @@ class SmokeTest(unittest.TestCase):
         self.assertIn("还没有任何记录", html)
 
     def test_add_rejects_score_out_of_range(self):
-        self.assertIn("分数必须在 0 到 100 之间", self._post(score="120"))
+        # 上边界 100 合法，100.5 越界；下边界 0 合法，-1 越界
+        for score in ("120", "100.5", "-1"):
+            with self.subTest(score=score):
+                self.assertIn("分数必须在 0 到 100 之间", self._post(score=score))
+                self.assertEqual(len(storage.load_records()), 0)
+
+    def test_add_accepts_boundary_scores(self):
+        # 0 与 100 是两个合法边界，应能正常入库
+        for score, student_id in (("0", "20261309110"), ("100", "20261309111")):
+            with self.subTest(score=score):
+                before = len(storage.load_records())
+                html = self._post(score=score, student_id=student_id)
+                self.assertIn("已录入", html)
+                records = storage.load_records()
+                self.assertEqual(len(records), before + 1)
+                self.assertEqual(records[-1]["score"], int(score))
 
     def test_add_accepts_and_persists(self):
         html = self._post()
@@ -108,6 +129,7 @@ class SmokeTest(unittest.TestCase):
     def test_duplicate_is_blocked(self):
         self._post()
         self.assertIn("成绩已经录入过了", self._post())
+        self.assertEqual(len(storage.load_records()), 1)
 
     def test_404_page(self):
         resp = self.client.get("/nope")

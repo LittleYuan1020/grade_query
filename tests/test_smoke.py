@@ -84,6 +84,17 @@ class SmokeTest(unittest.TestCase):
     def test_add_rejects_short_student_id(self):
         self.assertIn("学号应为 11 位数字", self._post(student_id="2026"))
 
+    def test_add_rejects_empty_field(self):
+        self.assertIn("都不能为空", self._post(name="  "))
+
+    def test_add_rejects_non_numeric_score(self):
+        self.assertIn("分数必须是数字", self._post(score="abc"))
+
+    def test_index_empty_state(self):
+        """一条记录都没有时，页面给提示而不是空表格。"""
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn("还没有任何记录", html)
+
     def test_add_rejects_score_out_of_range(self):
         self.assertIn("分数必须在 0 到 100 之间", self._post(score="120"))
 

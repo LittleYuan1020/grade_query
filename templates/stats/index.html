@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}成绩统计 - 成绩查询系统{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>成绩统计</h2>
+  {% if total == 0 %}
+  <p class="hint">还没有任何成绩记录，统计结果均为 0。</p>
+  {% endif %}
+  <table>
+    <tr><th>记录总数</th><td>{{ total }}</td></tr>
+    <tr><th>平均分</th><td>{{ "%.1f"|format(avg) }}</td></tr>
+    <tr><th>最高分</th><td>{{ top }}</td></tr>
+    <tr><th>及格率（≥60 分）</th><td>{{ "%.1f"|format(pass_rate) }}%</td></tr>
+  </table>
+  <p class="hint">及格率 = 分数 ≥ 60 的记录数 ÷ 记录总数。</p>
+</div>
+{% endblock %}

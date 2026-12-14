@@ -1,17 +1,29 @@
-"""成绩统计页（任务卡 B，负责人 LittleYuan1020）。"""
+"""成绩统计页（任务卡 B）：记录总数 / 平均分 / 最高分 / 及格率。"""
 
-from flask import Blueprint
+from flask import Blueprint, render_template
+
+from core import storage
 
 bp = Blueprint("stats", __name__)
+
+PASS_LINE = 60
+
+
+def _compute_stats(records):
+    """把记录列表算成四个数字；空列表时全部为 0，不除零。"""
+    scores = [float(r.get("score", 0)) for r in records]
+    total = len(scores)
+    if total == 0:
+        return {"total": 0, "avg": 0.0, "top": 0, "pass_rate": 0.0}
+    avg = round(sum(scores) / total, 1)
+    top = max(scores)
+    if top.is_integer():
+        top = int(top)
+    passed = sum(1 for s in scores if s >= PASS_LINE)
+    pass_rate = round(passed / total * 100, 1)
+    return {"total": total, "avg": avg, "top": top, "pass_rate": pass_rate}
 
 
 @bp.get("/stats")
 def stats():
-    """成绩统计页。
-
-    TODO(组长 LittleYuan1020)：
-      1. 新建 templates/stats/index.html，继承 base.html
-      2. 算：记录总数、平均分、最高分、及格率（>=60）
-      3. 记录为空时平均分/及格率要显示 0，不能除零
-    """
-    return "统计页待实现 —— 任务卡见 docs/分工说明.md", 501
+    return render_template("stats/index.html", **_compute_stats(storage.load_records()))

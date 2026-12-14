@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python app.py
 # 打开 http://127.0.0.1:5000/
 
-# 冒烟测试（7 条，不碰 data/grades.json）
+# 冒烟测试（20 条，不碰 data/grades.json）
 python -m unittest discover -s tests -v
 ```
 
@@ -21,10 +21,12 @@ python -m unittest discover -s tests -v
 app.py                         入口：建 app、注册蓝图、404 处理、启动
 core/storage.py                JSON 读写（load_records / save_records）
 blueprints/entry.py            录入 / 与 /add（已完成）
-blueprints/query.py            查询 /query（待实现，任务卡 A）
-blueprints/stats.py            统计 /stats（待实现，任务卡 B）
+blueprints/query.py            查询 /query（已完成）
+blueprints/stats.py            统计 /stats（已完成）
 templates/base.html            导航与共用样式
 templates/entry/index.html     录入页（已完成）
+templates/query/index.html     查询页（已完成）
+templates/stats/index.html     统计页（已完成）
 templates/404.html             自定义 404
 data/grades.json               成绩数据
 tests/test_smoke.py            冒烟测试
@@ -38,8 +40,8 @@ docs/分工说明.md                分工、任务卡、提交计划
 | 页面 | 路由 | 状态 |
 |---|---|---|
 | 录入 | `GET /` `POST /add` | 完成（学号 11 位、分数 0–100、重复拦截） |
-| 查询 | `GET /query` | 待实现（任务卡 A） |
-| 统计 | `GET /stats` | 待实现（任务卡 B） |
+| 查询 | `GET /query` | 完成（按学号/姓名筛选，空关键词列全部，无结果给提示） |
+| 统计 | `GET /stats` | 完成（总数、平均分、最高分、及格率，空记录全为 0） |
 
 ## 协作约定
 

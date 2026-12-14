@@ -7,22 +7,27 @@ Flask + Jinja2 + JSON，不依赖数据库。
 ## 运行
 
 ```bash
-pip install flask
+pip install -r requirements.txt
 python app.py
 # 打开 http://127.0.0.1:5000/
+
+# 冒烟测试（7 条，不碰 data/grades.json）
+python -m unittest discover -s tests -v
 ```
 
 ## 目录
 
 ```
-app.py                         入口：建 app、注册蓝图、启动
+app.py                         入口：建 app、注册蓝图、404 处理、启动
 core/storage.py                JSON 读写（load_records / save_records）
 blueprints/entry.py            录入 / 与 /add（已完成）
 blueprints/query.py            查询 /query（待实现，任务卡 A）
 blueprints/stats.py            统计 /stats（待实现，任务卡 B）
 templates/base.html            导航与共用样式
 templates/entry/index.html     录入页（已完成）
+templates/404.html             自定义 404
 data/grades.json               成绩数据
+tests/test_smoke.py            冒烟测试
 docs/分工说明.md                分工、任务卡、提交计划
 ```
 

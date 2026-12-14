@@ -7,6 +7,7 @@
 """
 
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -78,8 +79,46 @@ class SmokeTest(unittest.TestCase):
         html = self._query(keyword="999")
         self.assertIn("没有查到这位同学的成绩", html)
 
-    def test_stats_placeholder_is_501(self):
-        self.assertEqual(self.client.get("/stats").status_code, 501)
+    def _stats(self):
+        return self.client.get("/stats").get_data(as_text=True)
+
+    def _stats_value(self, html, label):
+        """从 /stats 表格里取出某一项的显示值（冒烟断言用）。"""
+        pattern = label + r"</th>\s*<td>([^<]+)</td>"
+        m = re.search(pattern, html)
+        self.assertIsNotNone(m, "页面里找不到「%s」这一项" % label)
+        return m.group(1)
+
+    def test_stats_page_renders(self):
+        self.assertEqual(self.client.get("/stats").status_code, 200)
+
+    def test_stats_empty_shows_zero(self):
+        html = self._stats()
+        self.assertEqual(self._stats_value(html, "记录总数"), "0")
+        self.assertEqual(self._stats_value(html, "平均分"), "0.0")
+        self.assertEqual(self._stats_value(html, "及格率（≥60 分）"), "0.0%")
+
+    def test_stats_with_sample_records(self):
+        storage.save_records([
+            {"student_id": "20261309001", "name": "陈默", "course": "高等数学", "score": 92},
+            {"student_id": "20261309001", "name": "陈默", "course": "大学英语", "score": 85},
+            {"student_id": "20261309002", "name": "李知遥", "course": "线性代数", "score": 78},
+        ])
+        html = self._stats()
+        self.assertEqual(self._stats_value(html, "记录总数"), "3")
+        self.assertEqual(self._stats_value(html, "平均分"), "85.0")
+        self.assertEqual(self._stats_value(html, "最高分"), "92")
+        self.assertEqual(self._stats_value(html, "及格率（≥60 分）"), "100.0%")
+
+    def test_stats_pass_line_boundary(self):
+        storage.save_records([
+            {"student_id": "20261309001", "name": "甲", "course": "课", "score": 60},
+            {"student_id": "20261309002", "name": "乙", "course": "课", "score": 59},
+        ])
+        html = self._stats()
+        self.assertEqual(self._stats_value(html, "记录总数"), "2")
+        self.assertEqual(self._stats_value(html, "平均分"), "59.5")
+        self.assertEqual(self._stats_value(html, "及格率（≥60 分）"), "50.0%")
 
     def test_add_rejects_short_student_id(self):
         self.assertIn("学号应为 11 位数字", self._post(student_id="2026"))

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}录入成绩 - 成绩查询系统{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>录入成绩</h2>
+  <form method="post" action="{{ url_for('add') }}" style="display:grid; gap:14px; max-width:420px;">
+    <label>姓名
+      <input type="text" name="name" placeholder="请输入真实姓名" required
+             style="width:100%; padding:8px 10px; border:1px solid #cfd8e3; border-radius:4px;">
+    </label>
+    <label>学号
+      <input type="text" name="student_id" placeholder="11 位数字（演示用）" required
+             style="width:100%; padding:8px 10px; border:1px solid #cfd8e3; border-radius:4px;">
+    </label>
+    <label>课程
+      <select name="course" required
+              style="width:100%; padding:8px 10px; border:1px solid #cfd8e3; border-radius:4px;">
+        <option value="">-- 请选择课程 --</option>
+        {% for c in courses %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>分数
+      <input type="number" name="score" step="0.5" min="0" max="100" placeholder="0 - 100" required
+             style="width:100%; padding:8px 10px; border:1px solid #cfd8e3; border-radius:4px;">
+    </label>
+    <button type="submit"
+            style="padding:10px 18px; background:#0f6e7a; color:#fff; border:none; border-radius:5px; font-size:15px; cursor:pointer;">
+      提交录入
+    </button>
+  </form>
+  <p class="hint">校验规则：学号必须 11 位数字；分数 0–100；同一学号同一课程不能重复录入。</p>
+</div>
+
+<div class="card">
+  <h2>最近录入（共 {{ total }} 条）</h2>
+  {% if records %}
+  <table>
+    <tr><th>学号</th><th>姓名</th><th>课程</th><th>分数</th></tr>
+    {% for r in records %}
+    <tr>
+      <td>{{ r.student_id }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.course }}</td>
+      <td>{{ r.score }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="hint">还没有任何记录，先在上面录一条试试。</p>
+  {% endif %}
+</div>
+{% endblock %}

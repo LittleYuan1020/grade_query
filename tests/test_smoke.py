@@ -120,6 +120,16 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual(self._stats_value(html, "平均分"), "59.5")
         self.assertEqual(self._stats_value(html, "及格率（≥60 分）"), "50.0%")
 
+    def test_stats_pass_line_decimal_boundary(self):
+        # 60 正好及格、59.9 略低于及格线，及格率应是 50%
+        storage.save_records([
+            {"student_id": "20261309001", "name": "甲", "course": "课", "score": 60},
+            {"student_id": "20261309002", "name": "乙", "course": "课", "score": 59.9},
+        ])
+        html = self._stats()
+        self.assertEqual(self._stats_value(html, "记录总数"), "2")
+        self.assertEqual(self._stats_value(html, "及格率（≥60 分）"), "50.0%")
+
     def test_add_rejects_short_student_id(self):
         self.assertIn("学号应为 11 位数字", self._post(student_id="2026"))
         self.assertEqual(len(storage.load_records()), 0)
